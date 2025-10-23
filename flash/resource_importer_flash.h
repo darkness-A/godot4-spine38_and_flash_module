@@ -37,6 +37,7 @@ protected:
 		const String &p_to_path,
 		int p_compress_mode,
 		float p_lossy,
+		const Image::BasisUniversalPackerParams &p_basisu_params,
 		Image::CompressMode p_vram_compression,
 		Image::CompressSource p_csource,
 		Image::UsedChannels used_channels,
@@ -70,7 +71,7 @@ public:
 #endif
 	int get_importer_version() const;
 
-    virtual Error import(const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &p_options, List<String> *r_platform_variants, List<String> *r_gen_files = NULL, Variant *r_metadata = NULL);
+    virtual Error import(ResourceUID::ID p_source_id, const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &p_options, List<String> *r_platform_variants, List<String> *r_gen_files = NULL, Variant *r_metadata = NULL);
 
 };
 

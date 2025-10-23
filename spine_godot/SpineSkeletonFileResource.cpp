@@ -101,13 +101,13 @@ static bool checkVersion(const char *version) {
 	if (!version) return false;
 	
 	// 调试信息（生产环境可以移除）
-	// printf("Spine file version: %s\n", version);
-	// printf("Expected version: %s\n", SPINE_VERSION_STRING);
+	printf("Spine file version: %s\n", version);
+	printf("Expected version: %s\n", SPINE_VERSION_STRING);
 	
 	// 检查版本字符串长度，防止损坏的数据
 	size_t version_len = strlen(version);
 	if (version_len > 100) {
-		// printf("Warning: Version string too long, possibly corrupted: %zu characters\n", version_len);
+		printf("⚠️ Version string too long, possibly corrupted: %zu characters\n", version_len);
 		// 尝试在前100个字符中查找版本信息
 		char temp_version[101];
 		strncpy(temp_version, version, 100);
@@ -118,13 +118,13 @@ static bool checkVersion(const char *version) {
 	// 查找版本字符串中的 "3.8" 模式（更宽松的匹配）
 	const char *version_pos = strstr(version, "3.8");
 	if (version_pos) {
-		// printf("Version check passed: Found Spine 3.8 series in version string\n");
+		printf("✅ Version check passed: Found Spine 3.8 series in version string\n");
 		return true;
 	}
 	
 	// 支持Spine 3.8系列的所有版本（3.8.x）
 	if (strncmp(version, "3.8", 3) == 0) {
-		// printf("Version check passed: Spine 3.8 series\n");
+		printf("✅ Version check passed: Spine 3.8 series\n");
 		return true;
 	}
 	
@@ -132,17 +132,17 @@ static bool checkVersion(const char *version) {
 	
 	// 精确匹配检查
 	if (strcmp(version, SPINE_VERSION_STRING) == 0) {
-		// printf("Version check passed: Exact match\n");
+		printf("✅ Version check passed: Exact match\n");
 		return true;
 	}
 	
 	// 如果版本字符串看起来损坏，但文件可能仍然有效，给出警告但允许加载
 	if (version_len > 20 || strstr(version, "+") || strstr(version, "=")) {
-		// printf("Warning: Version string appears corrupted, but attempting to load anyway\n");
+		printf("⚠️ Version string appears corrupted, but attempting to load anyway\n");
 		return true;  // 允许加载，让Spine运行时库自己处理
 	}
 	
-	// printf("Version check failed: Unsupported version %s\n", version);
+	printf("❌ Version check failed: Unsupported version %s\n", version);
 	return false;
 }
 
@@ -178,7 +178,8 @@ Error SpineSkeletonFileResource::load_from_file(const String &path) {
 		json = FileAccess::get_file_as_string(path, &error);
 		if (error != OK) return error;
 #endif
-		if (!checkJson(json.utf8())) return ERR_INVALID_DATA;
+		auto json_utf8 = json.utf8();
+		if (!checkJson(json_utf8.ptr())) return ERR_INVALID_DATA;
 	} else {
 #ifdef SPINE_GODOT_EXTENSION
 		binary = FileAccess::get_file_as_bytes(path);
@@ -233,7 +234,6 @@ Error SpineSkeletonFileResource::copy_from(const Ref<Resource> &p_resource) {
 	const Ref<SpineSkeletonFileResource> &spineFile = static_cast<const Ref<SpineSkeletonFileResource> &>(p_resource);
 	this->json = spineFile->json;
 	this->binary = spineFile->binary;
-	emit_signal(SNAME("skeleton_file_changed"));
 	return OK;
 }
 #endif

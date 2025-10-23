@@ -51,7 +51,7 @@
 #ifdef SPINE_GODOT_EXTENSION
 #include <godot_cpp/classes/editor_file_system.hpp>
 #else
-#include "editor/editor_file_system.h"
+#include "editor/file_system/editor_file_system.h"
 #endif
 #endif
 
@@ -142,8 +142,7 @@ public:
 	}
 
 	void load(spine::AtlasPage &page, const spine::String &path) override {
-		String fixed_path;
-		fixed_path.parse_utf8(path.buffer());
+		String fixed_path = String::utf8(path.buffer());
 		bool is_resource = fix_path(fixed_path);
 
 		import_image_resource(fixed_path);
@@ -292,7 +291,8 @@ Error SpineAtlasResource::load_from_atlas_file_internal(const String &path, bool
 	clear();
 	texture_loader = new GodotSpineTextureLoader(&textures, &normal_maps, &specular_maps, normal_map_prefix, specular_map_prefix, is_importing);
 	auto atlas_utf8 = atlas_data.utf8();
-	atlas = new spine::Atlas(atlas_utf8, atlas_utf8.length(), source_path.get_base_dir().utf8(), texture_loader);
+	auto base_dir_utf8 = source_path.get_base_dir().utf8();
+	atlas = new spine::Atlas(atlas_utf8.ptr(), atlas_utf8.length(), base_dir_utf8.ptr(), texture_loader);
 	if (atlas) return OK;
 
 	clear();
@@ -335,7 +335,8 @@ Error SpineAtlasResource::load_from_file(const String &path) {
 	clear();
 	texture_loader = new GodotSpineTextureLoader(&textures, &normal_maps, &specular_maps, normal_map_prefix, specular_map_prefix, false);
 	auto utf8 = atlas_data.utf8();
-	atlas = new spine::Atlas(utf8.ptr(), utf8.size(), source_path.get_base_dir().utf8(), texture_loader);
+	auto base_dir_utf8 = source_path.get_base_dir().utf8();
+	atlas = new spine::Atlas(utf8.ptr(), utf8.size(), base_dir_utf8.ptr(), texture_loader);
 	if (atlas) return OK;
 
 	clear();
@@ -396,7 +397,6 @@ Error SpineAtlasResource::copy_from(const Ref<Resource> &p_resource) {
 	this->textures = spineAtlas->textures;
 	this->normal_maps = spineAtlas->normal_maps;
 	this->specular_maps = spineAtlas->specular_maps;
-	emit_signal(SNAME("skeleton_file_changed"));
 
 	return OK;
 }

@@ -124,7 +124,7 @@ bool ResourceImporterFlash::are_import_settings_valid(const String &p_path) cons
 	return true;
 }
 
-Error ResourceImporterFlash::import(const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &p_options, List<String> *r_platform_variants, List<String> *r_gen_files, Variant *r_metadata) {
+Error ResourceImporterFlash::import(ResourceUID::ID p_source_id, const String &p_source_file, const String &p_save_path, const HashMap<StringName, Variant> &p_options, List<String> *r_platform_variants, List<String> *r_gen_files, Variant *r_metadata) {
     int compress_mode = p_options["compress/mode"];
 	int repeat = p_options["flags/repeat"];
 	bool filter = p_options["flags/filter"];
@@ -132,6 +132,9 @@ Error ResourceImporterFlash::import(const String &p_source_file, const String &p
 	int srgb = p_options["flags/srgb"];
     int downscale = p_options["process/downscale"];
     bool fix_alpha_border = p_options["process/fix_alpha_border"];
+	
+	// Create default BasisUniversalPackerParams
+	Image::BasisUniversalPackerParams basisu_params;
     bool high_quality = true;//p_options["compress/high_quality"];
     // int32_t tex_flags = ImageFormatLoader::FLAG_NONE;
 	// if (repeat > 0)
@@ -337,7 +340,7 @@ Error ResourceImporterFlash::import(const String &p_source_file, const String &p
 				image_compress_mode = Image::COMPRESS_S3TC;
 				image_compress_format = "s3tc";
 			}
-			_save_tex(spritesheet_images, p_save_path + "." + image_compress_format + ".ctexarray", compress_mode, 0.95, image_compress_mode, Image::COMPRESS_SOURCE_GENERIC, Image::USED_CHANNELS_RGBA, mipmaps, true);
+			_save_tex(spritesheet_images, p_save_path + "." + image_compress_format + ".ctexarray", compress_mode, 0.95, basisu_params, image_compress_mode, Image::COMPRESS_SOURCE_GENERIC, Image::USED_CHANNELS_RGBA, mipmaps, true);
             Ref<CompressedTexture2DArray> atlas = ResourceLoader::load(p_save_path + "." + image_compress_format + ".ctexarray");
             doc->set_atlas(atlas);
             ResourceSaver::save(doc, p_save_path + "." + image_compress_format + "." + extension);
@@ -353,14 +356,14 @@ Error ResourceImporterFlash::import(const String &p_source_file, const String &p
 				image_compress_mode = Image::COMPRESS_ETC2;
 				image_compress_format = "etc2";
 			}
-			_save_tex(spritesheet_images, p_save_path + "." + image_compress_format + ".ctexarray", compress_mode, 0.95, image_compress_mode, Image::COMPRESS_SOURCE_GENERIC, Image::USED_CHANNELS_RGBA, mipmaps, true);
+			_save_tex(spritesheet_images, p_save_path + "." + image_compress_format + ".ctexarray", compress_mode, 0.95, basisu_params, image_compress_mode, Image::COMPRESS_SOURCE_GENERIC, Image::USED_CHANNELS_RGBA, mipmaps, true);
             Ref<CompressedTexture2DArray> atlas = ResourceLoader::load(p_save_path + "." + image_compress_format + ".ctexarray");
             doc->set_atlas(atlas);
             ResourceSaver::save(doc, p_save_path + "." + image_compress_format + "." + extension);
 			r_platform_variants->push_back(image_compress_format);
 		}
 	} else {
-        _save_tex(spritesheet_images, p_save_path + ".ctexarray", compress_mode, 0.95, Image::COMPRESS_S3TC /* IGNORED */, Image::COMPRESS_SOURCE_GENERIC,  Image::USED_CHANNELS_RGBA, mipmaps, false);
+        _save_tex(spritesheet_images, p_save_path + ".ctexarray", compress_mode, 0.95, basisu_params, Image::COMPRESS_S3TC /* IGNORED */, Image::COMPRESS_SOURCE_GENERIC,  Image::USED_CHANNELS_RGBA, mipmaps, false);
         Ref<CompressedTexture2DArray> atlas = ResourceLoader::load(p_save_path + ".ctexarray");
             doc->set_atlas(atlas);
         ResourceSaver::save(doc, p_save_path + "." + extension);
@@ -406,7 +409,7 @@ Error ResourceImporterFlash::import(const String &p_source_file, const String &p
     return OK;
 }
 
-void ResourceImporterFlash::_save_tex(Vector<Ref<Image>> p_images, const String &p_to_path, int p_compress_mode, float p_lossy, Image::CompressMode p_vram_compression, Image::CompressSource p_csource, Image::UsedChannels used_channels, bool p_mipmaps, bool p_force_po2) {
+void ResourceImporterFlash::_save_tex(Vector<Ref<Image>> p_images, const String &p_to_path, int p_compress_mode, float p_lossy, const Image::BasisUniversalPackerParams &p_basisu_params, Image::CompressMode p_vram_compression, Image::CompressSource p_csource, Image::UsedChannels used_channels, bool p_mipmaps, bool p_force_po2) {
     Vector<Ref<Image>> mipmap_images; //for 3D
     for (int i = 0; i < p_images.size(); i++) {
         if (p_force_po2) {
@@ -436,11 +439,11 @@ void ResourceImporterFlash::_save_tex(Vector<Ref<Image>> p_images, const String 
 	f->store_32(0);
 
 	for (int i = 0; i < p_images.size(); i++) {
-		ResourceImporterTexture::save_to_ctex_format(f, p_images[i], ResourceImporterTexture::CompressMode(p_compress_mode), used_channels, p_vram_compression, p_lossy);
+		ResourceImporterTexture::save_to_ctex_format(f, p_images[i], ResourceImporterTexture::CompressMode(p_compress_mode), used_channels, p_vram_compression, p_lossy, p_basisu_params);
 	}
 
 	for (int i = 0; i < mipmap_images.size(); i++) {
-		ResourceImporterTexture::save_to_ctex_format(f, mipmap_images[i], ResourceImporterTexture::CompressMode(p_compress_mode), used_channels, p_vram_compression, p_lossy);
+		ResourceImporterTexture::save_to_ctex_format(f, mipmap_images[i], ResourceImporterTexture::CompressMode(p_compress_mode), used_channels, p_vram_compression, p_lossy, p_basisu_params);
 	}
 }
 // Error ResourceImporterFlash::_save_tex(

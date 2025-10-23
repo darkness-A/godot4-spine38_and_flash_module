@@ -47,9 +47,7 @@ void SpineAnimation::_bind_methods() {
 
 String SpineAnimation::get_name() {
 	SPINE_CHECK(get_spine_object(), "")
-	String name;
-	name.parse_utf8(get_spine_object()->getName().buffer());
-	return name;
+	return String::utf8(get_spine_object()->getName().buffer());
 }
 
 float SpineAnimation::get_duration() {

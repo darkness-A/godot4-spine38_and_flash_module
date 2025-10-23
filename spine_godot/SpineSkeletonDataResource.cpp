@@ -48,7 +48,7 @@
 #ifdef SPINE_GODOT_EXTENSION
 #include <godot_cpp/classes/editor_file_system.hpp>
 #else
-#include "editor/editor_file_system.h"
+#include "editor/file_system/editor_file_system.h"
 #endif
 #endif
 
@@ -333,7 +333,8 @@ void SpineSkeletonDataResource::load_resources(spine::Atlas *atlas,
 	spine::SkeletonData *data;
 	if (!EMPTY(json)) {
 		spine::SkeletonJson skeletonJson(atlas);
-		data = skeletonJson.readSkeletonData(json.utf8());
+		auto json_utf8 = json.utf8();
+		data = skeletonJson.readSkeletonData(json_utf8.ptr());
 		if (!data) {
 			ERR_PRINT(String("Error while loading skeleton data: ") + get_path());
 			ERR_PRINT(String("Error message: ") + skeletonJson.getError().buffer());
@@ -389,8 +390,7 @@ void SpineSkeletonDataResource::get_animation_names(Vector<String> &animation_na
 	auto animations = skeleton_data->getAnimations();
 	for (size_t i = 0; i < animations.size(); ++i) {
 		auto animation = animations[i];
-		String anim_name;
-		anim_name.parse_utf8(animation->getName().buffer());
+		String anim_name = String::utf8(animation->getName().buffer());
 		animation_names.push_back(anim_name);
 	}
 }
@@ -406,8 +406,7 @@ void SpineSkeletonDataResource::get_skin_names(Vector<String> &skin_names) const
 	auto skins = skeleton_data->getSkins();
 	for (size_t i = 0; i < skins.size(); ++i) {
 		auto skin = skins[i];
-		String skin_name;
-		skin_name.parse_utf8(skin->getName().buffer());
+		String skin_name = String::utf8(skin->getName().buffer());
 		skin_names.push_back(skin_name);
 	}
 }
@@ -423,8 +422,7 @@ void SpineSkeletonDataResource::get_slot_names(Vector<String> &slot_names) {
 	auto slots = skeleton_data->getSlots();
 	for (size_t i = 0; i < slots.size(); ++i) {
 		auto slot = slots[i];
-		String slot_name;
-		slot_name.parse_utf8(slot->getName().buffer());
+		String slot_name = String::utf8(slot->getName().buffer());
 		slot_names.push_back(slot_name);
 	}
 }
@@ -440,8 +438,7 @@ void SpineSkeletonDataResource::get_bone_names(Vector<String> &bone_names) {
 	auto bones = skeleton_data->getBones();
 	for (size_t i = 0; i < bones.size(); ++i) {
 		auto bone = bones[i];
-		String bone_name;
-		bone_name.parse_utf8(bone->getName().buffer());
+		String bone_name = String::utf8(bone->getName().buffer());
 		bone_names.push_back(bone_name);
 	}
 }
@@ -611,9 +608,7 @@ Ref<SpinePathConstraintData> SpineSkeletonDataResource::find_path_constraint(
 
 String SpineSkeletonDataResource::get_skeleton_name() const {
 	SPINE_CHECK(skeleton_data, "")
-	String skeleton_name;
-	skeleton_name.parse_utf8(skeleton_data->getName().buffer());
-	return skeleton_name;
+	return String::utf8(skeleton_data->getName().buffer());
 }
 
 Array SpineSkeletonDataResource::get_bones() const {

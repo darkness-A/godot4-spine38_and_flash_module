@@ -1,4 +1,4 @@
-# 本项目下插件仅在Godot 4.3引擎测试，使引擎支持spine3.8和flash动画
+# 本项目下插件在Godot 4.3（到4.3分支下载）、4.5引擎测试，使引擎支持spine3.8和flash动画
 
 ## 引用代码：
 > https://github.com/funexpected/godot-flash-module/tree/godot4
